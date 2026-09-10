@@ -44,3 +44,11 @@ The file uses this shape:
 `rebuild-needed` compares the stored record to the current alt-php slot. A
 rebuild is required when ABI/build metadata changed, the extension directory
 changed, the module is missing, or validation fails.
+
+New records also include `build_profile` (empty for ordinary upstream builds)
+and `build_provenance` (null for ordinary builds). For the PHP 8.4/5.9.3 profile,
+provenance records the source commit, patch commit/SHA256, Zephir version/SHA256,
+bundled PHP parser selection, and regenerated extension directory. Older
+schema-version-1 records without these optional fields remain readable.
+Reinstall/update retain the profile; upgrade resolves it for the new target.
+See [build profiles](build-profiles.md) for legacy local-ref handling.

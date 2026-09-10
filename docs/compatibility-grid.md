@@ -18,7 +18,7 @@ need Phalcon 3 or 4 while newer applications should use Phalcon 5.
 | `php81` | PHP 8.1 | `phalcon59` | Compatibility pin for older Phalcon 5 projects. |
 | `php82` | PHP 8.2 | `phalcon59` | Compatibility pin for older Phalcon 5 projects. |
 | `php83` | PHP 8.3 | `phalcon59` | Compatibility pin for older Phalcon 5 projects. |
-| `php84` | PHP 8.4 | `phalcon59` | Compatibility pin for older Phalcon 5 projects. |
+| `php84` | PHP 8.4 | `phalcon59` or `phalcon593` | Phalcon 5.9.3 uses the pinned Zephir regeneration profile; tested with GCC 14. |
 | `php85` | PHP 8.5 | `phalcon516` or newer | Jump straight to Phalcon 5.16.0 or a newer vetted 5.16+ release. |
 
 ## Official CloudLinux Packages First
@@ -50,6 +50,10 @@ users cannot enable the official package and a custom Phalcon build at the same
 time.
 
 ## Why Phalcon 5.9.3 Is Pinned
+
+For PHP 8.4, the manager automatically prepares upstream 5.9.3 with the
+[verified compatibility build profile](build-profiles.md). Other slots keep
+their existing build path. The profile adds no PHP 8.5/5.9.3 compatibility claim.
 
 Phalcon 5.9.3 is intentional for many older projects. After that line, Phalcon
 started changing framework behavior more aggressively, and applications aligned

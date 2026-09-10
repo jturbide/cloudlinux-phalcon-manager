@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.2 - 2026-09-09
+
+### Fixed
+
+- Make PHP 8.4/Phalcon 5.9.3 builds reproducible from upstream source using a
+  pinned collision patch and checksum-verified Zephir 1.3.0 regeneration.
+- Recover legacy local-only 5.9.3 refs during reinstall/update, preserve build
+  profile provenance and module identity, and build the regenerated `ext/`
+  tree instead of the stale amalgamation.
+- Reject mismatched source/artifact inputs and unknown stored build profiles
+  before module replacement; cover these paths with mock-root tests.
+
 ## 1.0.1 - 2026-06-25
 
 ### Fixed

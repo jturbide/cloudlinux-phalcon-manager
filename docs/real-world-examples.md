@@ -32,6 +32,12 @@ cl-phalcon validate
 Each alt-php slot gets its own compiled module. The tool never copies a module
 from one PHP slot to another.
 
+PHP 8.4 automatically uses the [pinned build profile](build-profiles.md),
+including source/patch/generator verification and regenerated C. An existing
+`phalcon593` name is preserved on reinstall/update; it need not be renamed to
+`phalcon59`. Legacy local-only 5.9.3 refs are handled without copying source
+caches between servers.
+
 Use this when older projects are aligned with Phalcon 5.9.3 and CloudLinux's
 official `phalcon5` package has moved to a newer framework behavior.
 

@@ -57,6 +57,12 @@ alt-php, PHP Selector, and CageFS are not in use.
 - matching CloudLinux alt-php `phpize`
 - matching CloudLinux alt-php `php-config`
 
+PHP 8.4/Phalcon 5.9.3 uses a pinned compatibility build profile with verified
+downloads and Zephir regeneration. It additionally requires `curl`,
+`sha256sum`, and the target PHP CLI with Phar support. See
+[build profiles](docs/build-profiles.md) for provenance, maintenance behavior
+and validation scope.
+
 All mutating commands require root. Tests can use `CLP_TEST_MODE=1` with a mock
 root, but production use should not.
 

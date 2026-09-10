@@ -1,6 +1,107 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
+# Versioned recipe: changing any input requires a new profile identifier.
+CLP_P593_PROFILE="phalcon-5.9.3-php84-zephir1.3.0-v1"
+CLP_P593_COMMIT="a58902f7e6ffc714fa30b2a50eef1e670e8e9a67"
+CLP_P593_PATCH_COMMIT="d15da18d8fc1515666be7507e5d0ef3fab3f1451"
+CLP_P593_PATCH_SHA256="99372ddd8cc54409c13c0e9ad5bc29b5077dd1b6a06ccec3fd3850c8fee3363b"
+CLP_P593_ZEPHIR_SHA256="b5f3c288626e73d507fdd185aac37de56d4e7cfcbdef0d851c645c077749b07b"
+
+clp_build_profile_for_target() {
+    local version="$1" slot="$2" ref="$3" stored_profile="${4:-}"
+    local profile=""
+    if [[ "${ref}" == "v5.9.3-nuagerie-zephir130" ]]; then
+        [[ "${version}/${slot}" == "5.9.3/php84" ]] || clp_die "The legacy 5.9.3 local ref is supported only for php84."
+        ref="v5.9.3"
+    fi
+    if [[ "${version}/${slot}/${ref}" == "5.9.3/php84/v5.9.3" ]]; then
+        profile="${CLP_P593_PROFILE}"
+    fi
+    if [[ -n "${stored_profile}" && "${stored_profile}" != "${profile}" ]]; then
+        clp_die "Unsupported or mismatched stored build profile: ${stored_profile}."
+    fi
+    printf '%s\n' "${profile}"
+}
+
+clp_upstream_source_ref() {
+    if [[ "$1" == "v5.9.3-nuagerie-zephir130" ]]; then
+        printf 'v5.9.3\n'
+    else
+        printf '%s\n' "$1"
+    fi
+}
+
+clp_fetch_verified_artifact() {
+    local url="$1" expected_sha="$2" destination="$3"
+    if [[ "${CLP_DRY_RUN}" == "1" ]]; then
+        printf 'DRY-RUN: fetch and verify SHA256 %s from %s\n' "${expected_sha}" "${url}"
+        return 0
+    fi
+    clp_require_commands curl sha256sum
+    if [[ -e "${destination}" ]]; then
+        [[ "$(clp_sha256 "${destination}")" == "${expected_sha}" ]] || clp_die "Cached artifact SHA256 mismatch: ${destination}."
+        return 0
+    fi
+    clp_ensure_dir "$(dirname "${destination}")"
+    local temporary
+    temporary="$(mktemp "${destination}.XXXXXX")"
+    if ! curl --fail --location --silent --show-error --proto '=https' --proto-redir '=https' \
+        --connect-timeout 30 --max-time 300 --output "${temporary}" "${url}"; then
+        rm -f -- "${temporary}"
+        clp_die "Could not download build artifact: ${url}."
+    fi
+    if [[ "$(clp_sha256 "${temporary}")" != "${expected_sha}" ]]; then
+        rm -f -- "${temporary}"
+        clp_die "Downloaded artifact SHA256 mismatch: ${url}."
+    fi
+    mv -- "${temporary}" "${destination}"
+}
+
+clp_prepare_profile_source() {
+    local profile="$1" work_src="$2" php_binary="$3"
+    [[ "${profile}" == "${CLP_P593_PROFILE}" ]] || clp_die "Unknown build profile: ${profile}."
+    if [[ "${CLP_DRY_RUN}" == "1" ]]; then
+        printf 'DRY-RUN: apply build profile %s (pinned source, verified patch, Zephir 1.3.0; build regenerated ext/)\n' "${profile}"
+        return 0
+    fi
+    [[ "$(git -C "${work_src}" rev-parse HEAD)" == "${CLP_P593_COMMIT}" ]] || clp_die "Source commit does not match pinned ${profile} input."
+    clp_require_executable "${php_binary}" "PHP 8.4 generator runtime"
+    [[ "$("${php_binary}" -n -r 'echo PHP_MAJOR_VERSION, ".", PHP_MINOR_VERSION;')" == "8.4" ]] || clp_die "The ${profile} generator requires PHP 8.4."
+    local artifact_dir="${CLP_CACHE_DIR%/}/${profile}"
+    local patch_file="${artifact_dir}/collision.patch"
+    local generator="${artifact_dir}/zephir-1.3.0.phar"
+    clp_fetch_verified_artifact \
+        "https://github.com/phalcon/cphalcon/commit/${CLP_P593_PATCH_COMMIT}.patch" \
+        "${CLP_P593_PATCH_SHA256}" "${patch_file}"
+    clp_fetch_verified_artifact \
+        "https://github.com/zephir-lang/zephir/releases/download/1.3.0/zephir.phar" \
+        "${CLP_P593_ZEPHIR_SHA256}" "${generator}"
+    clp_run git -C "${work_src}" apply --check "${patch_file}" || clp_die "Profile patch does not apply cleanly."
+    clp_run git -C "${work_src}" apply "${patch_file}" || clp_die "Profile patch failed."
+    (
+        cd "${work_src}"
+        # Keep parser provenance independent of any locally installed extension.
+        export ZEPHIR_FORCE_PHP_PARSER=1
+        clp_run "${php_binary}" "${generator}" generate
+    ) || clp_die "Zephir generation failed for ${profile}."
+    [[ -f "${work_src}/ext/config.m4" ]] || clp_die "Zephir did not produce ext/config.m4."
+}
+
+clp_build_profile_provenance() {
+    local profile="$1"
+    if [[ -z "${profile}" ]]; then
+        printf 'null\n'
+        return 0
+    fi
+    [[ "${profile}" == "${CLP_P593_PROFILE}" ]] || clp_die "Unknown build profile: ${profile}."
+    jq -n --arg source_commit "${CLP_P593_COMMIT}" \
+        --arg patch_commit "${CLP_P593_PATCH_COMMIT}" --arg patch_sha256 "${CLP_P593_PATCH_SHA256}" \
+        --arg zephir_sha256 "${CLP_P593_ZEPHIR_SHA256}" \
+        '{source_commit: $source_commit, patch_commit: $patch_commit, patch_sha256: $patch_sha256,
+          zephir_version: "1.3.0", zephir_sha256: $zephir_sha256, parser: "bundled-php", extension_source: "ext"}'
+}
+
 clp_source_ref_for_version() {
     local phalcon_version="$1"
     local explicit_ref="$2"
@@ -85,10 +186,15 @@ clp_build_phalcon_module() {
     local _extension_dir="$5"
     local module_base="$6"
     local cflags="$7"
+    local build_profile="${8:-}"
+    local php_binary="${9:-}"
 
     CLP_BUILT_MODULE_PATH=""
 
     if [[ "${CLP_DRY_RUN}" == "1" ]]; then
+        if [[ -n "${build_profile}" ]]; then
+            clp_prepare_profile_source "${build_profile}" "${source_checkout}" "${php_binary}"
+        fi
         CLP_BUILT_MODULE_PATH="${CLP_BUILD_DIR%/}/dry-run-${php_slot}-${module_base}.so"
         printf 'DRY-RUN: build %s for %s using %s and %s\n' "${module_base}.so" "${php_slot}" "${phpize}" "${php_config}"
         return 0
@@ -110,7 +216,13 @@ clp_build_phalcon_module() {
     clp_run git clone "${source_checkout}" "${work_src}"
 
     local extension_source_dir
-    extension_source_dir="$(clp_find_cphalcon_extension_source "${work_src}")"
+    if [[ -n "${build_profile}" ]]; then
+        clp_prepare_profile_source "${build_profile}" "${work_src}" "${php_binary}"
+        # The shipped amalgamation is stale; only the regenerated tree is valid.
+        extension_source_dir="${work_src}/ext"
+    else
+        extension_source_dir="$(clp_find_cphalcon_extension_source "${work_src}")"
+    fi
 
     (
         cd "${extension_source_dir}"

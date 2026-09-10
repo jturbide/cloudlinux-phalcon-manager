@@ -73,6 +73,8 @@ clp_install_one() {
     local cflags="$6"
     local dependencies_csv="$7"
     local source_checkout="$8"
+    local build_profile
+    build_profile="$(clp_build_profile_for_target "${phalcon_version}" "${php_slot}" "${git_ref}" "${9:-}")"
 
     clp_detect_php_slot "${php_slot}"
 
@@ -101,7 +103,9 @@ clp_install_one() {
         "${CLP_DETECTED_PHP_CONFIG}" \
         "${CLP_DETECTED_EXTENSION_DIR}" \
         "${module_base}" \
-        "${cflags}"
+        "${cflags}" \
+        "${build_profile}" \
+        "${CLP_DETECTED_PHP_BINARY}"
 
     clp_install_module_file "${CLP_BUILT_MODULE_PATH}" "${CLP_DETECTED_EXTENSION_DIR}" "${module_name}"
     clp_write_ini_file "${ini_path}" "${module_name}" "${dependencies_csv}"
@@ -132,6 +136,8 @@ clp_install_one() {
         --arg thread_safety "${CLP_DETECTED_THREAD_SAFETY}" \
         --arg debug_build "${CLP_DETECTED_DEBUG_BUILD}" \
         --arg source_checkout_path "${source_checkout}" \
+        --arg build_profile "${build_profile}" \
+        --argjson build_provenance "$(clp_build_profile_provenance "${build_profile}")" \
         --arg build_time "$(clp_now_utc)" \
         --arg installed_by_tool_version "${CLP_TOOL_VERSION}" \
         --arg sha256 "${sha256}" \
@@ -155,6 +161,8 @@ clp_install_one() {
             thread_safety: $thread_safety,
             debug_build: $debug_build,
             source_checkout_path: $source_checkout_path,
+            build_profile: $build_profile,
+            build_provenance: $build_provenance,
             build_time: $build_time,
             installed_by_tool_version: $installed_by_tool_version,
             sha256: $sha256,
@@ -191,6 +199,7 @@ clp_install_records() {
     local dependencies_csv="$8"
     local skip_conflicts="$9"
     local skip_cagefs="${10}"
+    local stored_profile="${11:-}"
 
     clp_metadata_require_jq
     if [[ "${CLP_DRY_RUN}" != "1" ]]; then
@@ -213,6 +222,11 @@ clp_install_records() {
 
     ((${#slots[@]} > 0)) || clp_die "No PHP slots selected."
 
+    # Validate every target before fetching sources or changing any install.
+    for slot in "${slots[@]}"; do
+        clp_build_profile_for_target "${phalcon_version}" "${slot}" "${git_ref}" "${stored_profile}" >/dev/null
+    done
+    git_ref="$(clp_upstream_source_ref "${git_ref}")"
     clp_prepare_source_checkout "${git_ref}"
 
     for slot in "${slots[@]}"; do
@@ -224,7 +238,8 @@ clp_install_records() {
             "${full_patch_module}" \
             "${cflags}" \
             "${dependencies_csv}" \
-            "${CLP_SOURCE_CHECKOUT_PATH}"
+            "${CLP_SOURCE_CHECKOUT_PATH}" \
+            "${stored_profile}"
     done
 
     if [[ "${skip_conflicts}" != "1" ]]; then
@@ -442,7 +457,8 @@ clp_cmd_reinstall() {
         "${cflags}" \
         "${dependencies_csv}" \
         "${skip_conflicts}" \
-        "${skip_cagefs}"
+        "${skip_cagefs}" \
+        "$(clp_metadata_field "${record}" build_profile)"
 }
 
 clp_cmd_remove() {
@@ -702,6 +718,10 @@ clp_cmd_upgrade() {
 
     local resolved_git_ref
     resolved_git_ref="$(clp_source_ref_for_version "${phalcon_version}" "${git_ref}")"
+    for record in "${records[@]}"; do
+        clp_build_profile_for_target "${phalcon_version}" "$(clp_metadata_field "${record}" php_slot)" "${resolved_git_ref}" >/dev/null
+    done
+    resolved_git_ref="$(clp_upstream_source_ref "${resolved_git_ref}")"
     clp_prepare_source_checkout "${resolved_git_ref}"
 
     for record in "${records[@]}"; do
@@ -863,7 +883,8 @@ clp_cmd_rebuild_needed() {
             "${cflags}" \
             "${dependencies_csv}" \
             "1" \
-            "1"
+            "1" \
+            "$(clp_metadata_field "${record}" build_profile)"
     done
 
     if [[ "${skip_conflicts}" != "1" ]]; then
