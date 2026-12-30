@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 # Legacy/custom example only.
-# The recommended PHP 8.5 target is Phalcon 5.16.0+ via install-php85.sh.
+# The recommended PHP 8.5 target is Phalcon 5.25.0+ via install-php85.sh.
 
 cl-phalcon install \
   --php php85 \

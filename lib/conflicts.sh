@@ -32,6 +32,15 @@ phalcon513
 phalcon514
 phalcon515
 phalcon516
+phalcon517
+phalcon518
+phalcon519
+phalcon520
+phalcon521
+phalcon522
+phalcon523
+phalcon524
+phalcon525
 MODULES
 }
 

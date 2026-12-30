@@ -23,8 +23,8 @@ Before using `cl-phalcon` on a production CloudLinux cPanel server:
 4. Dry-run the intended install or upgrade.
 
    ```bash
-   cl-phalcon --dry-run install --php php85 --phalcon 5.16.0
-   cl-phalcon --dry-run upgrade --php php85 --phalcon 5.16.0
+   cl-phalcon --dry-run install --php php85 --phalcon 5.25.0
+   cl-phalcon --dry-run upgrade --php php85 --phalcon 5.25.0
    ```
 
 5. Install or upgrade with `--yes` only after the dry run looks correct.

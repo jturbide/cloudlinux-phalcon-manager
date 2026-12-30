@@ -8,18 +8,18 @@ These examples assume a root shell on a CloudLinux cPanel server.
 cl-phalcon detect
 ```
 
-## Install Phalcon 5.16 for PHP 8.5
+## Install Phalcon 5.25 for PHP 8.5
 
 ```bash
-cl-phalcon install --php php85 --phalcon 5.16.0 --yes
-cl-phalcon validate --php php85 --module phalcon516
+cl-phalcon install --php php85 --phalcon 5.25.0 --yes
+cl-phalcon validate --php php85 --module phalcon525
 ```
 
 This writes:
 
 ```text
-/opt/alt/php85/usr/lib64/php/modules/phalcon516.so
-/opt/alt/php85/etc/php.d.all/phalcon516.ini
+/opt/alt/php85/usr/lib64/php/modules/phalcon525.so
+/opt/alt/php85/etc/php.d.all/phalcon525.ini
 ```
 
 ## Install the Pinned Phalcon 5.9.3 Compatibility Module
@@ -78,12 +78,12 @@ cl-phalcon --dry-run update
 
 ## Upgrade a Managed Slot to a Newer Phalcon
 
-Upgrade PHP 8.5 from an older managed module to Phalcon 5.16:
+Upgrade PHP 8.5 from an older managed module to Phalcon 5.25:
 
 ```bash
-cl-phalcon --dry-run upgrade --php php85 --phalcon 5.16.0 --module phalcon516
-cl-phalcon upgrade --php php85 --phalcon 5.16.0 --module phalcon516 --yes
-cl-phalcon validate --php php85 --module phalcon516
+cl-phalcon --dry-run upgrade --php php85 --phalcon 5.25.0 --module phalcon525
+cl-phalcon upgrade --php php85 --phalcon 5.25.0 --module phalcon525 --yes
+cl-phalcon validate --php php85 --module phalcon525
 ```
 
 When the slot has several managed modules, filter the source module explicitly:
@@ -92,8 +92,8 @@ When the slot has several managed modules, filter the source module explicitly:
 cl-phalcon upgrade \
   --php php85 \
   --from-module phalcon514 \
-  --phalcon 5.16.0 \
-  --module phalcon516 \
+  --phalcon 5.25.0 \
+  --module phalcon525 \
   --yes
 ```
 
@@ -128,12 +128,12 @@ names:
 
 ```text
 phalcon514.so
-phalcon516.so
+phalcon525.so
 ```
 
 That avoids overwriting the official `phalcon.so` module. The selector conflict
 entry then prevents an account from enabling the official `phalcon` extension
-and a custom `phalcon516` extension together.
+and a custom `phalcon525` extension together.
 
 To inspect currently installed CloudLinux Phalcon packages:
 

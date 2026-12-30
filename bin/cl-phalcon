@@ -48,18 +48,18 @@ Commands:
   list
   doctor
   foreign [--php php85] [--include-internal]
-  usage [--all-php] [--php php85] [--module phalcon516] [--user account] [--current-only] [--jobs 8]
+  usage [--all-php] [--php php85] [--module phalcon525] [--user account] [--current-only] [--jobs 8]
   detect [--include-internal]
   install --php php85 --phalcon 5.14.2 [--module phalcon514]
   install --php php82,php83 --phalcon 5.9.3
-  install --all-php --phalcon 5.16.0
+  install --all-php --phalcon 5.25.0
   install --php php74 --phalcon 4.1.x --module phalcon41 [--no-default-dependencies]
   reinstall --php php85 --module phalcon514
   remove --php php85 --module phalcon514
   validate [--php php85] [--module phalcon514]
   update [--php php85] [--module phalcon514]
-  upgrade --php php85 --phalcon 5.16.0 [--module phalcon516]
-  upgrade --all-managed --phalcon 5.16.0
+  upgrade --php php85 --phalcon 5.25.0 [--module phalcon525]
+  upgrade --all-managed --phalcon 5.25.0
   rebuild-needed [--apply] [--php php85] [--module phalcon514]
   rebuild-all-needed [--apply]
   conflicts

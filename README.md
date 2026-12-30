@@ -263,7 +263,7 @@ belong to those accounts.
 cl-phalcon usage
 cl-phalcon usage --all-php
 cl-phalcon usage --php php85
-cl-phalcon usage --php php85 --module phalcon516
+cl-phalcon usage --php php85 --module phalcon525
 cl-phalcon usage --user accountname
 cl-phalcon usage --jobs 12
 cl-phalcon usage --current-only
@@ -275,7 +275,7 @@ report for currently selected account PHP versions. It uses
 `selectorctl --user-current` first and falls back to the selected row from
 `selectorctl --user-summary` when needed.
 
-Use `--php php85` to audit a specific alt-php slot, `--module phalcon516` to
+Use `--php php85` to audit a specific alt-php slot, `--module phalcon525` to
 narrow the report to one selector module, or `--all-php` when you intentionally
 want the slower exhaustive audit across all detected selector-style `phpNN`
 versions, including old/stale selections.
@@ -306,11 +306,11 @@ cl-phalcon doctor
 cl-phalcon detect
 ```
 
-Install the current Phalcon 5.16 line for PHP 8.5:
+Install the current Phalcon 5.25 line for PHP 8.5:
 
 ```bash
-cl-phalcon install --php php85 --phalcon 5.16.0 --yes
-cl-phalcon validate --php php85 --module phalcon516
+cl-phalcon install --php php85 --phalcon 5.25.0 --yes
+cl-phalcon validate --php php85 --module phalcon525
 ```
 
 Install the pinned Phalcon 5.9.3 compatibility module for older projects:
@@ -369,8 +369,8 @@ cl-phalcon --dry-run update --php php85
 Upgrade one managed module to a newer Phalcon release:
 
 ```bash
-cl-phalcon upgrade --php php85 --phalcon 5.16.0 --module phalcon516 --yes
-cl-phalcon validate --php php85 --module phalcon516
+cl-phalcon upgrade --php php85 --phalcon 5.25.0 --module phalcon525 --yes
+cl-phalcon validate --php php85 --module phalcon525
 ```
 
 `upgrade` targets already-managed PHP slots and leaves the old module installed
@@ -385,7 +385,7 @@ cl-phalcon cagefs-rebuild
 
 ## Migrating Existing Manual Installs
 
-If a versioned module such as `phalcon516.so` was installed manually before
+If a versioned module such as `phalcon525.so` was installed manually before
 using `cl-phalcon`, install the same PHP slot, Phalcon version, and module name
 with the tool. The tool will back up the existing module and ini file, replace
 them atomically, write metadata, update conflicts, and rebuild CageFS ini state.
@@ -393,9 +393,9 @@ them atomically, write metadata, update conflicts, and rebuild CageFS ini state.
 Example:
 
 ```bash
-cl-phalcon --dry-run install --php php85 --phalcon 5.16.0 --module phalcon516 --yes
-cl-phalcon install --php php85 --phalcon 5.16.0 --module phalcon516 --yes
-cl-phalcon validate --php php85 --module phalcon516
+cl-phalcon --dry-run install --php php85 --phalcon 5.25.0 --module phalcon525 --yes
+cl-phalcon install --php php85 --phalcon 5.25.0 --module phalcon525 --yes
+cl-phalcon validate --php php85 --module phalcon525
 ```
 
 Backups are written beside the replaced files with a `.bak.YYYYMMDDHHMMSS`
@@ -467,7 +467,7 @@ Use `--all-php` only when you have reviewed the detected slots and the selected
 Phalcon release is compatible with all of them:
 
 ```bash
-cl-phalcon install --all-php --phalcon 5.16.0 --yes
+cl-phalcon install --all-php --phalcon 5.25.0 --yes
 ```
 
 Use full patch module naming:
@@ -480,8 +480,8 @@ That produces `phalcon5142.so`.
 
 Default module names use major/minor version digits. For example, Phalcon
 `4.1.x` defaults to `phalcon41`, Phalcon `4.2.x` defaults to `phalcon42`,
-Phalcon `5.9.3` defaults to `phalcon59`, and Phalcon `5.16.0` defaults to
-`phalcon516`. Use `--module` only when you want a specific selector name or
+Phalcon `5.9.3` defaults to `phalcon59`, and Phalcon `5.25.0` defaults to
+`phalcon525`. Use `--module` only when you want a specific selector name or
 when adopting an existing manual install.
 
 Use a branch or non-default git ref:
@@ -579,7 +579,7 @@ cl-phalcon rebuild-needed
 cl-phalcon rebuild-needed --php php85 --module phalcon514
 cl-phalcon rebuild-all-needed --apply --yes
 cl-phalcon update --yes
-cl-phalcon upgrade --php php85 --phalcon 5.16.0 --module phalcon516 --yes
+cl-phalcon upgrade --php php85 --phalcon 5.25.0 --module phalcon525 --yes
 ```
 
 Normal PHP patch updates usually do not require rebuilding if the PHP ABI/build
@@ -622,7 +622,8 @@ Default managed names include:
 ```text
 phalcon phalcon2 phalcon3 phalcon4 phalcon41 phalcon42 phalcon5 phalcon51 phalcon52 phalcon53
 phalcon54 phalcon55 phalcon56 phalcon57 phalcon58 phalcon59 phalcon513
-phalcon514 phalcon515 phalcon516
+phalcon514 phalcon515 phalcon516 phalcon517 phalcon518 phalcon519 phalcon520
+phalcon521 phalcon522 phalcon523 phalcon524 phalcon525
 ```
 
 Any module installed by the tool is added to the managed conflict set.
@@ -631,7 +632,7 @@ CloudLinux also ships official Phalcon packages, commonly exposed through PHP
 Selector as `phalcon`. Those packages are useful, but their version may be too
 old or too new for a specific application target. `cl-phalcon` does not
 overwrite the official `phalcon.so` by default; custom builds use versioned
-module names such as `phalcon514.so` and `phalcon516.so`.
+module names such as `phalcon514.so` and `phalcon525.so`.
 
 Prefer the official CloudLinux RPM when it already satisfies the application.
 Use `cl-phalcon` for missing combinations, pinned compatibility versions,
@@ -655,7 +656,7 @@ The block uses CloudLinux's native comma-separated conflict-group syntax, for
 example:
 
 ```text
-phalcon, phalcon2, phalcon3, phalcon4, phalcon41, phalcon42, phalcon5, phalcon59, phalcon516
+phalcon, phalcon2, phalcon3, phalcon4, phalcon41, phalcon42, phalcon5, phalcon59, phalcon525
 ```
 
 This tool does not uninstall CloudLinux's official Phalcon RPMs. It coexists

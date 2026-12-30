@@ -14,7 +14,7 @@ install-php81.sh  PHP 8.1: pinned Phalcon 5.9.3
 install-php82.sh  PHP 8.2: pinned Phalcon 5.9.3
 install-php83.sh  PHP 8.3: pinned Phalcon 5.9.3
 install-php84.sh  PHP 8.4: pinned Phalcon 5.9.3
-install-php85.sh  PHP 8.5: Phalcon 5.16.0+
+install-php85.sh  PHP 8.5: Phalcon 5.25.0+
 ```
 
 Full-grid example:

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.0.3 - 2026-12-30
+
+### Changed
+
+- Recommend Phalcon 5.25.0 (`phalcon525`) for PHP 8.5 in the docs, examples and
+  command help.
+- Add `phalcon517` through `phalcon525` to the default PHP Selector conflict
+  set, so manually installed modules with these names are covered too.
+
 ## 1.0.2 - 2026-09-09
 
 ### Fixed

@@ -47,6 +47,9 @@ EOF
   run grep -F "phalcon42" "${CLP_SELECTOR_CONFLICTS}"
   [ "$status" -eq 0 ]
 
+  run grep -F "phalcon516, phalcon517, phalcon518, phalcon519, phalcon520, phalcon521, phalcon522, phalcon523, phalcon524, phalcon525" "${CLP_SELECTOR_CONFLICTS}"
+  [ "$status" -eq 0 ]
+
   run grep -F "phalcon599" "${CLP_SELECTOR_CONFLICTS}"
   [ "$status" -eq 0 ]
 

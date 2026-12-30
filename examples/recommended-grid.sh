@@ -31,8 +31,8 @@ cl-phalcon install --php php80 --phalcon 5.9.3 --module phalcon59 --yes
 # Existing phalcon593 installs can retain that name; do not change user selections here.
 cl-phalcon install --php php81,php82,php83,php84 --phalcon 5.9.3 --module phalcon59 --yes
 
-# PHP 8.5: Phalcon 5.16.0 or a newer vetted 5.16+ release.
-cl-phalcon install --php php85 --phalcon 5.16.0 --module phalcon516 --yes
+# PHP 8.5: Phalcon 5.25.0 or a newer vetted 5.25+ release.
+cl-phalcon install --php php85 --phalcon 5.25.0 --module phalcon525 --yes
 
 cl-phalcon conflicts
 cl-phalcon cagefs-rebuild

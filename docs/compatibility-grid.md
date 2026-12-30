@@ -19,7 +19,7 @@ need Phalcon 3 or 4 while newer applications should use Phalcon 5.
 | `php82` | PHP 8.2 | `phalcon59` | Compatibility pin for older Phalcon 5 projects. |
 | `php83` | PHP 8.3 | `phalcon59` | Compatibility pin for older Phalcon 5 projects. |
 | `php84` | PHP 8.4 | `phalcon59` or `phalcon593` | Phalcon 5.9.3 uses the pinned Zephir regeneration profile; tested with GCC 14. |
-| `php85` | PHP 8.5 | `phalcon516` or newer | Jump straight to Phalcon 5.16.0 or a newer vetted 5.16+ release. |
+| `php85` | PHP 8.5 | `phalcon525` or newer | Jump straight to Phalcon 5.25.0 or a newer vetted 5.25+ release. |
 
 ## Official CloudLinux Packages First
 
@@ -33,7 +33,7 @@ Use the official RPM when it satisfies the application. Use `cl-phalcon` when:
 - CloudLinux does not package the needed combination, such as Phalcon 4 for
   PHP 8.0 transition installs.
 - CloudLinux packages Phalcon 5 but the packaged version is not the application
-  target. It may lag behind a newer target such as 5.16.0+, or it may have
+  target. It may lag behind a newer target such as 5.25.0+, or it may have
   moved past the older 5.9.3 compatibility target.
 - You need versioned selector modules beside the official selector option for a
   controlled migration.
@@ -129,7 +129,7 @@ cl-phalcon install --php php81,php82,php83,php84 --phalcon 5.9.3 --module phalco
 PHP 8.5:
 
 ```bash
-cl-phalcon install --php php85 --phalcon 5.16.0 --module phalcon516 --yes
+cl-phalcon install --php php85 --phalcon 5.25.0 --module phalcon525 --yes
 ```
 
 Refresh selector conflicts and CageFS after installing the grid:
@@ -154,8 +154,8 @@ This installs the new versioned module and leaves the old module in place until
 you explicitly remove it:
 
 ```bash
-cl-phalcon upgrade --php php85 --phalcon 5.16.1 --module phalcon516 --yes
-cl-phalcon validate --php php85 --module phalcon516
+cl-phalcon upgrade --php php85 --phalcon 5.25.0 --module phalcon525 --yes
+cl-phalcon validate --php php85 --module phalcon525
 ```
 
 If a PHP slot has several managed modules and you want to upgrade only one
@@ -165,8 +165,8 @@ source module family, filter by the old module:
 cl-phalcon upgrade \
   --php php85 \
   --from-module phalcon514 \
-  --phalcon 5.16.1 \
-  --module phalcon516 \
+  --phalcon 5.25.0 \
+  --module phalcon525 \
   --yes
 ```
 
